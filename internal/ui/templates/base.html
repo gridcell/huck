@@ -1,0 +1,58 @@
+{{define "head"}}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.}} · huck</title>
+<style>
+:root {
+  --bg: #f7f7f5; --panel: #ffffff; --text: #1d1d1b; --muted: #6b6b66; --line: #e4e4df;
+  --accent: #2f5bd3; --ok: #1a7f45; --warn: #b26b00; --bad: #c0392b; --code: #f0f0ec;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161615; --panel: #1f1f1d; --text: #ececea; --muted: #9a9a94; --line: #33332f;
+    --accent: #7c9cf5; --ok: #4cc27f; --warn: #e3a33b; --bad: #ef6b5d; --code: #121211;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+header { display: flex; align-items: baseline; gap: 16px; padding: 14px 24px; border-bottom: 1px solid var(--line); background: var(--panel); }
+header a.brand { font-weight: 700; font-size: 16px; color: var(--text); text-decoration: none; }
+header .crumbs { color: var(--muted); }
+main { max-width: 1180px; margin: 0 auto; padding: 24px; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+h2 { font-size: 15px; margin: 28px 0 10px; }
+a { color: var(--accent); }
+.muted { color: var(--muted); }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; white-space: nowrap; }
+th { font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+tr:last-child td { border-bottom: none; }
+td.wrap { white-space: normal; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; border: 1px solid currentColor; }
+.healthy, .success, .running { color: var(--ok); }
+.degraded, .restarting, .warn { color: var(--warn); }
+.down, .failed, .exited, .dead { color: var(--bad); }
+.code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+pre.log { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 14px; overflow: auto; max-height: 75vh; white-space: pre-wrap; word-break: break-all; margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.actions form { margin: 0; }
+button { font: inherit; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.danger:hover { border-color: var(--bad); color: var(--bad); }
+button.small { padding: 2px 8px; font-size: 12px; }
+.cards { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 16px; min-width: 150px; }
+.card .k { color: var(--muted); font-size: 12px; }
+.card .v { font-size: 16px; font-weight: 600; }
+.empty { padding: 18px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header><a class="brand" href="/">huck</a><span class="crumbs">{{.}}</span></header>
+<main>
+{{end}}
+
+{{define "foot"}}</main></body></html>{{end}}

@@ -1,0 +1,82 @@
+name: huck
+description: Deploy a containerized app to your own server with huck
+branding:
+  icon: upload-cloud
+  color: blue
+
+inputs:
+  command:
+    description: huck command to run (deploy, rollback, redeploy, status, ...)
+    default: deploy
+  env:
+    description: Environment from huck.yml
+    default: prod
+  config:
+    description: Path to huck.yml
+    default: huck.yml
+  args:
+    description: Extra arguments for the command, for example "--tag v1.2.3"
+    default: ""
+  ssh-key:
+    description: Private SSH key for the server
+    required: true
+  known-hosts:
+    description: Output of `ssh-keyscan <server>`. If empty, the host key is accepted on first use.
+    default: ""
+  version:
+    description: huck version to install, for example 0.1.0. Default is the latest release.
+    default: latest
+
+runs:
+  using: composite
+  steps:
+    - name: Install huck
+      shell: bash
+      env:
+        HUCK_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        case "$RUNNER_ARCH" in
+          X64) arch=amd64 ;;
+          ARM64) arch=arm64 ;;
+          *) echo "unsupported runner architecture $RUNNER_ARCH"; exit 1 ;;
+        esac
+        if [ "$HUCK_VERSION" = latest ]; then
+          url="https://github.com/gridcell/huck/releases/latest/download/huck_linux_${arch}"
+        else
+          url="https://github.com/gridcell/huck/releases/download/v${HUCK_VERSION#v}/huck_linux_${arch}"
+        fi
+        mkdir -p "$RUNNER_TEMP/huck"
+        curl -fsSL "$url" -o "$RUNNER_TEMP/huck/huck"
+        chmod +x "$RUNNER_TEMP/huck/huck"
+        echo "$RUNNER_TEMP/huck" >> "$GITHUB_PATH"
+
+    - name: Configure SSH
+      shell: bash
+      env:
+        SSH_KEY: ${{ inputs.ssh-key }}
+        KNOWN_HOSTS: ${{ inputs.known-hosts }}
+      run: |
+        set -euo pipefail
+        mkdir -p ~/.ssh && chmod 700 ~/.ssh
+        key="$RUNNER_TEMP/huck/deploy_key"
+        printf '%s\n' "$SSH_KEY" > "$key"
+        chmod 600 "$key"
+        opts="-i $key -o IdentitiesOnly=yes -o BatchMode=yes"
+        if [ -n "$KNOWN_HOSTS" ]; then
+          printf '%s\n' "$KNOWN_HOSTS" >> ~/.ssh/known_hosts
+        else
+          echo "::warning::known-hosts is empty; accepting the server's host key on first use"
+          opts="$opts -o StrictHostKeyChecking=accept-new"
+        fi
+        echo "HUCK_SSH_OPTS=$opts" >> "$GITHUB_ENV"
+
+    # Lets the runner build images for a server with a different
+    # architecture, for example an arm64 server from an amd64 runner.
+    - name: Set up QEMU
+      if: inputs.command == 'deploy'
+      uses: docker/setup-qemu-action@v3
+
+    - name: Run huck
+      shell: bash
+      run: huck ${{ inputs.command }} -c "${{ inputs.config }}" -e "${{ inputs.env }}" ${{ inputs.args }}

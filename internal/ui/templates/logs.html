@@ -1,0 +1,16 @@
+{{template "head" (printf "Logs %s-%s" .App .Env)}}
+<h1>Logs <span class="muted">{{.App}}-{{.Env}}{{if .Worker}} · worker {{.Worker}}{{end}}</span></h1>
+<p class="muted"><a href="/env/{{.App}}/{{.Env}}">back</a> · <label><input type="checkbox" id="follow" checked> follow</label> · <span id="state">connecting…</span></p>
+<pre class="log code" id="log"></pre>
+<script>
+const log = document.getElementById('log'), state = document.getElementById('state'), follow = document.getElementById('follow');
+const es = new EventSource(location.pathname + '/stream' + location.search);
+es.onopen = () => state.textContent = 'live';
+es.onerror = () => state.textContent = 'disconnected';
+es.onmessage = (e) => {
+  log.append(e.data + '\n');
+  if (log.childNodes.length > 5000) log.removeChild(log.firstChild);
+  if (follow.checked) log.scrollTop = log.scrollHeight;
+};
+</script>
+{{template "foot"}}

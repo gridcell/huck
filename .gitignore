@@ -1,0 +1,4 @@
+/huck
+/huck-linux-*
+/dist/
+.env.*

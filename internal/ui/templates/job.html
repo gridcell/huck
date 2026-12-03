@@ -1,0 +1,21 @@
+{{template "head" .Title}}
+<h1>{{.Title}} <span class="badge" id="status">running</span></h1>
+<p class="muted"><a href="{{.Back}}">back</a></p>
+<pre class="log code" id="out"></pre>
+<script>
+const out = document.getElementById('out'), status = document.getElementById('status');
+async function poll() {
+  const r = await fetch(location.pathname + '/output');
+  const j = await r.json();
+  out.textContent = j.output;
+  out.scrollTop = out.scrollHeight;
+  if (j.done) {
+    status.textContent = j.error ? 'failed' : 'done';
+    status.className = 'badge ' + (j.error ? 'failed' : 'success');
+    return;
+  }
+  setTimeout(poll, 1000);
+}
+poll();
+</script>
+{{template "foot"}}

@@ -1,0 +1,5 @@
+{{template "head" (printf "Deploy #%d" .D.ID)}}
+<h1>Deploy #{{.D.ID}} <span class="badge {{.D.Status}}">{{.D.Status}}</span></h1>
+<p class="muted"><a href="/env/{{.D.App}}/{{.D.Env}}">{{.D.App}}-{{.D.Env}}</a> · {{.D.Kind}} of release <span class="code">{{.D.Release}}</span> · {{ago .D.StartedAt}} by {{.D.Actor}} · took {{dur .D}}</p>
+<pre class="log code">{{.Log}}</pre>
+{{template "foot"}}

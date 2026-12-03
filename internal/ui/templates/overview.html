@@ -1,0 +1,31 @@
+{{template "head" "Overview"}}
+<div class="cards">
+  <div class="card"><div class="k">Apps deployed</div><div class="v">{{len .Envs}}</div></div>
+  {{with .Info}}
+  <div class="card"><div class="k">Disk used</div><div class="v {{if gt .DiskPct 85}}warn{{end}}">{{.DiskPct}}%</div><div class="muted">{{.DiskFree}} free of {{.DiskTotal}}</div></div>
+  <div class="card"><div class="k">Docker</div><div class="v">{{.Docker}}</div></div>
+  {{end}}
+</div>
+<div class="panel">
+{{if .Envs}}
+<table>
+  <tr><th>App</th><th>Env</th><th>Health</th><th>Address</th><th>Release</th><th>Containers</th><th>Last deploy</th></tr>
+  {{range .Envs}}
+  <tr>
+    <td><a href="/env/{{.App}}/{{.Env}}"><strong>{{.App}}</strong></a></td>
+    <td>{{.Env}}</td>
+    <td><span class="badge {{.Health}}">{{.Health}}</span></td>
+    <td>{{if .URL}}<a href="{{.URL}}" target="_blank" rel="noopener">{{.URL}}</a>{{end}}{{if .Tailnet}}{{if .URL}}<br>{{end}}<span class="muted">tailnet:</span> {{.Tailnet}}{{end}}{{if and (not .URL) (not .Tailnet)}}<span class="muted">no route</span>{{end}}</td>
+    <td class="code">{{.Release}}</td>
+    <td>{{range .Containers}}<div><span class="{{.State}}">●</span> {{role .}}{{if .Restarts}} <span class="warn">({{.Restarts}} restarts)</span>{{end}}</div>{{end}}</td>
+    <td>{{with .LastDeploy}}<a href="/deploy/{{.ID}}"><span class="{{.Status}}">{{.Status}}</span></a> {{ago .StartedAt}}<div class="muted">{{.Actor}}</div>{{end}}</td>
+  </tr>
+  {{end}}
+</table>
+{{else}}
+<div class="empty">Nothing deployed yet. Run <span class="code">huck deploy</span> in a project with a huck.yml.</div>
+{{end}}
+</div>
+<p class="muted">Refreshes every 15 seconds.</p>
+<script>setTimeout(() => location.reload(), 15000)</script>
+{{template "foot"}}
